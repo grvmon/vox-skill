@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scene 1 v5 — taste-skill + Vox #9E3F23 (Kingfisher Towers, 9:16)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@500;600;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #EAE5DA;
+  }
+
+  /* Safe column rail: left=72px, right=136px -> uniform 872px width (x in [72, 944]) */
+  #viewport {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background-color: #EAE5DA;
+    background-image:
+      radial-gradient(rgba(43, 45, 49, 0.07) 1.5px, transparent 1.5px),
+      linear-gradient(rgba(135, 125, 108, 0.065) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(135, 125, 108, 0.065) 1px, transparent 1px);
+    background-size: 18px 18px, 72px 72px, 72px 72px;
+  }
+
+  .paper-overlay {
+    position: absolute;
+    inset: 0;
+    background-image: url("../assets/tex/paper.jpg");
+    background-size: cover;
+    mix-blend-mode: multiply;
+    opacity: 0.22;
+    pointer-events: none;
+    z-index: 80;
+  }
+  .specks-overlay {
+    position: absolute;
+    inset: 0;
+    background-image: url("../assets/tex/specks.jpg");
+    background-size: cover;
+    mix-blend-mode: multiply;
+    opacity: 0.12;
+    pointer-events: none;
+    z-index: 81;
+  }
+  .vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 78% 78% at 50% 48%, transparent 58%, rgba(43, 45, 49, 0.16) 100%);
+    pointer-events: none;
+    z-index: 82;
+  }
+
+  /* 1. Flattened Hero Header Band (equal 872px rail [72..944], max 1 substrate layer — ZERO 4-box stack!) */
+  .header-band {
+    position: absolute;
+    left: 72px;
+    top: 268px;
+    width: 872px;
+    height: 280px;
+    background-color: #FAFAFA;
+    background-image:
+      linear-gradient(rgba(115, 148, 172, 0.20) 1.2px, transparent 1.2px),
+      linear-gradient(90deg, rgba(115, 148, 172, 0.20) 1.2px, transparent 1.2px);
+    background-size: 24px 24px;
+    border: 1px solid rgba(43, 45, 49, 0.14);
+    box-shadow: 0 12px 28px rgba(43, 45, 49, 0.10);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 42px;
+    z-index: 10;
+  }
+
+  .num-69 {
+    font-family: "Playfair Display", Georgia, serif;
+    font-weight: 900;
+    font-size: 196px;
+    line-height: 0.85;
+    letter-spacing: -0.05em;
+    color: #9E3F23; /* Terracotta copper focal anchor (6.31:1 on #FAFAFA) */
+    margin-top: -12px;
+  }
+
+  .header-copy {
+    flex: 1;
+    padding-left: 38px;
+    border-left: 2px solid #E9D9C5;
+    margin-left: 38px;
+  }
+  .kicker-plain {
+    font-family: "Inter", "Avenir Next", sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #9E3F23;
+    margin-bottom: 12px;
+  }
+  .header-title {
+    font-family: "Playfair Display", Georgia, serif;
+    font-weight: 900;
+    font-size: 52px;
+    line-height: 1.08;
+    color: #2B2D31;
+  }
+
+  /* 2. Real Painted p5.brush Terracotta Swatch (#E88D67 -> #9E3F23) anchored symmetrically on same 872px rail! */
+  .brush-backing {
+    position: absolute;
+    left: 64px;
+    top: 590px;
+    width: 888px;
+    height: 360px;
+    object-fit: fill;
+    mix-blend-mode: multiply;
+    z-index: 6;
+  }
+
+  /* 3. Real Bengaluru Luxury Residential Architecture Plate (Kingfisher Towers, CC BY-SA 4.0) */
+  /* Equal left & right column margins inside [72..944] (x=112..904 centered on the rail) */
+  .tower-frame {
+    position: absolute;
+    left: 112px;
+    top: 576px;
+    width: 792px;
+    height: 676px;
+    overflow: hidden;
+    box-shadow: 0 18px 36px rgba(43, 45, 49, 0.22);
+    z-index: 14;
+    background: #FAFAFA;
+  }
+  .tower-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 22%;
+    display: block;
+  }
+
+  /* Minimal architectural tape tabs holding top corners cleanly (subtle Vox tactile cue, not chaotic) */
+  .tape-l, .tape-r {
+    position: absolute;
+    top: 562px;
+    width: 112px;
+    height: 28px;
+    background: rgba(232, 220, 186, 0.80);
+    box-shadow: 0 2px 5px rgba(43, 45, 49, 0.14);
+    z-index: 22;
+  }
+  .tape-l { left: 138px; transform: rotate(-18deg); }
+  .tape-r { left: 766px; transform: rotate(15deg); }
+
+  /* Subtle p5.brush terracotta sweep behind caption anchor */
+  .vox-caption-wrap {
+    position: absolute;
+    left: 72px;
+    width: 872px;
+    top: 1296px;
+    text-align: center;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-weight: 700;
+    font-size: 46px;
+    line-height: 1.28;
+    color: #2B2D31;
+    z-index: 30;
+  }
+  .cap-active {
+    display: inline-block;
+    background: #9E3F23;
+    color: #FAFAFA;
+    padding: 0 14px 4px;
+    box-shadow: 0 6px 14px rgba(43, 45, 49, 0.20);
+  }
+</style>
+</head>
+<body class="beat-2">
+  <div id="viewport">
+    <!-- Uniform [72..944] Header Band: 69 + Real Bengaluru Residential Buyer Due Diligence -->
+    <div class="header-band" id="el-header">
+      <div class="num-69">69</div>
+      <div class="header-copy">
+        <div class="kicker-plain" id="el-kicker">BENGALURU RESIDENTIAL AUDIT</div>
+        <div class="header-title" id="el-title">Before capital commits.</div>
+      </div>
+    </div>
+
+    <!-- Real p5.brush #E88D67 -> #9E3F23 Terracotta Watercolor Stroke -->
+    <img class="brush-backing" src="../assets/img_v2/a_b0_block_1.png" alt="" />
+
+    <!-- Crisp Real Architectural Photograph (Kingfisher Towers, Lavelle Rd, Bengaluru) -->
+    <div class="tape-l"></div>
+    <div class="tape-r"></div>
+    <div class="tower-frame" id="el-photo">
+      <img src="../assets/img_v2/kingfisher_editorial_plate.png" alt="Kingfisher Towers Residences, Bengaluru" />
+    </div>
+
+    <!-- Word-Synced Spoken Caption on exact [72..944] column rail -->
+    <div class="vox-caption-wrap" id="el-cap">
+      before you buy or invest<br/>in <span class="cap-active">Bengaluru.</span>
+    </div>
+
+    <div class="paper-overlay"></div>
+    <div class="specks-overlay"></div>
+    <div class="vignette"></div>
+  </div>
+
+  <script>
+    window.__setBeat = (beat) => {
+      const cap = document.getElementById("el-cap");
+      const title = document.getElementById("el-title");
+      if (beat === 1) {
+        title.textContent = "Property due diligence.";
+        cap.innerHTML = 'We run a <span class="cap-active">69-point</span> check';
+      } else {
+        title.textContent = "Before capital commits.";
+        cap.innerHTML = 'before you buy or invest<br/>in <span class="cap-active">Bengaluru.</span>';
+      }
+    };
+  </script>
+</body>
+</html>

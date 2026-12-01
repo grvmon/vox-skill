@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scene 1 — 7AAA Verified Copper &amp; Parchment Vox Editorial (acre&amp;key, 9:16)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Libre+Caslon+Text:wght@400;700&family=Playfair+Display:wght@700;900&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #EAE5DA; /* Restrained parchment canvas */
+  }
+
+  #viewport {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background-color: #EAE5DA;
+    background-image:
+      radial-gradient(rgba(43, 45, 49, 0.08) 1.5px, transparent 1.5px),
+      linear-gradient(rgba(135, 125, 108, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(135, 125, 108, 0.08) 1px, transparent 1px);
+    background-size: 18px 18px, 72px 72px, 72px 72px;
+  }
+
+  .paper-overlay {
+    position: absolute;
+    inset: 0;
+    background-image: url("../assets/tex/paper.jpg");
+    background-size: cover;
+    mix-blend-mode: multiply;
+    opacity: 0.24;
+    pointer-events: none;
+    z-index: 80;
+  }
+  .specks-overlay {
+    position: absolute;
+    inset: 0;
+    background-image: url("../assets/tex/specks.jpg");
+    background-size: cover;
+    mix-blend-mode: multiply;
+    opacity: 0.14;
+    pointer-events: none;
+    z-index: 81;
+  }
+  .vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 76% 76% at 50% 48%, transparent 56%, rgba(43, 45, 49, 0.19) 100%);
+    pointer-events: none;
+    z-index: 82;
+  }
+
+  /* Tucked archival paper slip behind top card — clean subtle ledger lines, ZERO competing repeated words */
+  .archival-slip {
+    position: absolute;
+    left: 68px;
+    top: 282px;
+    width: 440px;
+    height: 205px;
+    transform: rotate(-1.8deg);
+    background-color: #F1EBDD;
+    background-image: linear-gradient(rgba(43, 45, 49, 0.08) 1px, transparent 1px);
+    background-size: 100% 24px;
+    border: 1px solid rgba(43, 45, 49, 0.16);
+    box-shadow: 0 8px 20px rgba(25, 20, 15, 0.12);
+    z-index: 4;
+  }
+
+  /* Official Titanium Frost (#FAFAFA) engineering grid sheet */
+  .grid-sheet {
+    position: absolute;
+    left: 86px;
+    top: 326px;
+    width: 852px;
+    height: 288px;
+    transform: rotate(0.6deg);
+    background-color: #FAFAFA;
+    background-image:
+      linear-gradient(rgba(115, 148, 172, 0.22) 1.5px, transparent 1.5px),
+      linear-gradient(90deg, rgba(115, 148, 172, 0.22) 1.5px, transparent 1.5px);
+    background-size: 24px 24px;
+    box-shadow: 0 14px 30px rgba(32, 24, 16, 0.14);
+    z-index: 5;
+  }
+
+  .tape {
+    position: absolute;
+    left: 444px;
+    top: 306px;
+    width: 146px;
+    height: 34px;
+    transform: rotate(-2.4deg);
+    background: rgba(232, 220, 186, 0.80);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    z-index: 22;
+  }
+
+  /* Official Terracotta Copper Badge (#9E3F23, #FAFAFA text = 6.31:1 AA / large bold) */
+  .vox-fig {
+    position: absolute;
+    left: 118px;
+    top: 356px;
+    transform: rotate(-0.4deg);
+    background: #9E3F23;
+    color: #FAFAFA;
+    font-family: "Special Elite", "Courier New", monospace;
+    font-weight: 400;
+    font-size: 24px;
+    letter-spacing: 2px;
+    padding: 8px 18px 4px;
+    box-shadow: 3px 4px 0 rgba(43, 45, 49, 0.88);
+    z-index: 16;
+  }
+
+  /* Non-repeating Editorial Title (#2B2D31 on #FAFAFA = 13.22:1 AAA) */
+  .vox-serif {
+    position: absolute;
+    left: 118px;
+    top: 422px;
+    width: 800px;
+    font-family: "Playfair Display", "Libre Caslon Text", Georgia, serif;
+    font-weight: 900;
+    font-size: 74px;
+    color: #2B2D31;
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    z-index: 16;
+  }
+  .hl-word {
+    display: inline-block;
+    padding: 0 14px 4px 8px;
+    margin-left: -8px;
+  }
+  .sub-underline {
+    border-bottom: 7px solid #9E3F23;
+  }
+  /* Beat 2 Highlight Sweep: Soft Parchment Emphasis (#E9D9C5) + #9E3F23 Terracotta rule */
+  .active-wash {
+    background: #E9D9C5;
+    border-bottom: 7px solid #9E3F23;
+    color: #2B2D31;
+  }
+
+  /* Terracotta Painted Hero Block (#E88D67 -> #9E3F23, real p5.brush bristle texture) */
+  .copper-brush-block {
+    position: absolute;
+    left: 60px;
+    top: 720px;
+    width: 908px;
+    height: 492px;
+    object-fit: fill;
+    transform: rotate(-0.8deg);
+    filter: drop-shadow(0 14px 26px rgba(43, 45, 49, 0.16));
+    z-index: 6;
+  }
+
+  /* Sleek 4px Titanium Frost (#FAFAFA) rim Vidhana Soudha real CC0 photo cutout */
+  .hero-cutout {
+    position: absolute;
+    left: 122px;
+    top: 660px;
+    width: 800px;
+    height: auto;
+    filter: drop-shadow(0 16px 26px rgba(43, 45, 49, 0.24));
+    z-index: 14;
+  }
+
+  /* Unified Terracotta (#9E3F23) Push Pin */
+  .pin {
+    position: absolute;
+    left: 882px;
+    top: 758px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 30%, #E88D67 0%, #9E3F23 58%, #6D2914 100%);
+    box-shadow: 3px 5px 10px rgba(43, 45, 49, 0.36);
+    z-index: 25;
+  }
+
+  /* Real antique brass magnifying loupe (visual metaphor for due-diligence audit of Bengaluru architecture) */
+  .prop-magnifier {
+    position: absolute;
+    left: 104px;
+    top: 900px;
+    width: 170px;
+    height: auto;
+    transform: rotate(-16deg);
+    filter: drop-shadow(0 14px 20px rgba(43, 45, 49, 0.28));
+    z-index: 22;
+    transition: transform 0.2s;
+  }
+  body.beat-2 .prop-magnifier {
+    left: 112px;
+    top: 865px;
+    transform: rotate(12deg);
+  }
+
+  /* Word-Synced Spoken Caption Track (vox-highlighter craft, cleanly inside IG 9:16 safe bounds y <= 1410!) */
+  .vox-caption-wrap {
+    position: absolute;
+    left: 72px;
+    right: 136px;
+    top: 1296px;
+    text-align: center;
+    font-family: "Cormorant Garamond", "Libre Caslon Text", Georgia, serif;
+    font-weight: 700;
+    font-size: 46px;
+    line-height: 1.28;
+    color: #2B2D31; /* #2B2D31 on #EAE5DA = 10.98:1 AAA */
+    z-index: 30;
+  }
+  .cap-active {
+    display: inline-block;
+    background: #9E3F23; /* #FAFAFA on #9E3F23 = 6.31:1 */
+    color: #FAFAFA;
+    padding: 0 14px 4px;
+    box-shadow: 0 6px 14px rgba(43, 45, 49, 0.22);
+  }
+</style>
+</head>
+<body class="beat-1">
+  <div id="viewport">
+    <div class="archival-slip"></div>
+    <div class="grid-sheet" id="el-grid"></div>
+    <div class="tape"></div>
+
+    <div class="vox-fig" id="el-fig">FIG. 01 // DAY 00</div>
+
+    <div class="vox-serif" id="el-headline">
+      The <span class="hl-word sub-underline" id="el-hl-span">69-Point</span><br/>
+      Audit.
+    </div>
+
+    <img class="copper-brush-block" src="../assets/img_v2/a_b0_block_1.png" alt="" />
+    <img class="hero-cutout" id="el-hero" src="../assets/img_v2/vidhana_copper_cutout.png" alt="Vidhana Soudha Bengaluru" />
+    <img class="prop-magnifier" id="el-mag" src="../assets/img_v2/magnifier.png" alt="" />
+    <div class="pin"></div>
+
+    <!-- Live Word-Synced Caption -->
+    <div class="vox-caption-wrap" id="el-cap">
+      We run a <span class="cap-active">69-point</span> check
+    </div>
+
+    <div class="paper-overlay"></div>
+    <div class="specks-overlay"></div>
+    <div class="vignette"></div>
+  </div>
+
+  <script>
+    window.__setBeat = (beatNum) => {
+      const body = document.body;
+      const hl = document.getElementById("el-hl-span");
+      const cap = document.getElementById("el-cap");
+      if (beatNum === 2) {
+        body.className = "beat-2";
+        hl.classList.remove("sub-underline");
+        hl.classList.add("active-wash");
+        cap.innerHTML = 'before you buy or invest<br/>in <span class="cap-active">Bengaluru.</span>';
+      } else {
+        body.className = "beat-1";
+        hl.classList.remove("active-wash");
+        hl.classList.add("sub-underline");
+        cap.innerHTML = 'We run a <span class="cap-active">69-point</span> check';
+      }
+    };
+
+    window.__collectBoxes = () => {
+      const ids = ["el-fig", "el-headline", "el-hero", "el-mag", "el-cap", "el-grid"];
+      const out = {};
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        const st = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        out[id] = {
+          left: Math.round(r.left),
+          top: Math.round(r.top),
+          right: Math.round(r.right),
+          bottom: Math.round(r.bottom),
+          fontSize: parseFloat(st.fontSize) || 0,
+        };
+      }
+      return out;
+    };
+  </script>
+</body>
+</html>

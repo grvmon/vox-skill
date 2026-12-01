@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scene 1 — True Vox Editorial (p5.brush + Titanium Frost, 9:16)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Libre+Caslon+Text:wght@400;700&family=Permanent+Marker&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #FAFAFA;
+  }
+
+  /* Pure Titanium Frost Paper Canvas + Vox-ANK architectural grid specks */
+  #viewport {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background-color: #FAFAFA;
+    background-image:
+      radial-gradient(rgba(43, 45, 49, 0.24) 1.6px, transparent 1.6px),
+      linear-gradient(rgba(43, 45, 49, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(43, 45, 49, 0.03) 1px, transparent 1px);
+    background-size: 96px 96px, 96px 96px, 96px 96px;
+  }
+
+  .tex-paper {
+    position: absolute;
+    inset: 0;
+    background-image: url("../assets/tex/paper.jpg");
+    background-size: cover;
+    mix-blend-mode: multiply;
+    opacity: 0.30;
+    pointer-events: none;
+    z-index: 80;
+  }
+  .tex-specks {
+    position: absolute;
+    inset: 0;
+    background-image: url("../assets/tex/specks.jpg");
+    background-size: cover;
+    mix-blend-mode: multiply;
+    opacity: 0.22;
+    pointer-events: none;
+    z-index: 81;
+  }
+  .vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 80% at 50% 48%, transparent 62%, rgba(43, 45, 49, 0.14) 100%);
+    pointer-events: none;
+    z-index: 82;
+  }
+
+  /* Faint engineering graph grid fragment floating cleanly on paper */
+  .grid-patch {
+    position: absolute;
+    left: 485px;
+    top: 720px;
+    width: 450px;
+    height: 360px;
+    transform: rotate(1.5deg);
+    background-image:
+      linear-gradient(rgba(43, 45, 49, 0.14) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(43, 45, 49, 0.14) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: linear-gradient(135deg, rgba(0,0,0,0.85) 35%, rgba(0,0,0,0) 98%);
+    z-index: 3;
+  }
+
+  /* Real p5.brush watercolor/acrylic terracotta swipe (multiply into paper!) */
+  .p5-brush-block {
+    position: absolute;
+    left: 62px;
+    top: 312px;
+    width: 890px;
+    height: auto;
+    mix-blend-mode: multiply;
+    z-index: 6;
+  }
+
+  /* Minimal delicate FIG. 01 label (true vox-ank bracket/border tag, NOT clunky heavy brown block) */
+  .fig-tag {
+    position: absolute;
+    left: 108px;
+    top: 274px;
+    font-family: "Special Elite", "Courier New", monospace;
+    font-size: 24px;
+    letter-spacing: 0.14em;
+    color: #2B2D31;
+    background: #FAFAFA;
+    border: 2px solid #9E3F23;
+    padding: 4px 12px 2px;
+    transform: rotate(-1.5deg);
+    box-shadow: 2px 3px 0 rgba(158, 63, 35, 0.18);
+    z-index: 15;
+  }
+
+  /* 69 crisp archival card sitting cleanly centered on painted brush stroke */
+  .stat-card {
+    position: absolute;
+    left: 405px;
+    top: 386px;
+    width: 244px;
+    height: 196px;
+    background: #FAFAFA;
+    border: 2.5px solid #9E3F23;
+    box-shadow: 0 10px 24px rgba(43, 45, 49, 0.22);
+    transform: rotate(-1.2deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 16;
+  }
+  .stat-num {
+    font-family: "Libre Caslon Text", "Cormorant Garamond", "Bodoni 72", Georgia, serif;
+    font-weight: 700;
+    font-size: 154px;
+    line-height: 0.92;
+    letter-spacing: -0.04em;
+    color: #2B2D31;
+    margin-top: -6px;
+  }
+
+  /* Clean floating editorial typography directly on Titanium Frost paper (ZERO card boxes!) */
+  .subhead-flow {
+    position: absolute;
+    left: 85px;
+    right: 140px;
+    top: 668px;
+    text-align: center;
+    font-family: "Cormorant Garamond", "Libre Caslon Text", Georgia, serif;
+    font-weight: 700;
+    font-size: 52px;
+    line-height: 1.16;
+    color: #2B2D31;
+    z-index: 18;
+  }
+
+  /* Real archival Vidhana Soudha print with thin paper mat + translucent masking tape (ZERO puffy sticker halo!) */
+  .photo-plate-wrap {
+    position: absolute;
+    left: 278px;
+    top: 822px;
+    width: 530px;
+    transform: rotate(-1.8deg);
+    box-shadow: 0 14px 30px rgba(43, 45, 49, 0.19);
+    z-index: 12;
+  }
+  .photo-plate-wrap img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .tape-strip {
+    position: absolute;
+    left: 200px;
+    top: -15px;
+    width: 130px;
+    height: 32px;
+    background: rgba(226, 214, 178, 0.78);
+    transform: rotate(-2.5deg);
+    box-shadow: 0 2px 5px rgba(43, 45, 49, 0.15);
+    z-index: 15;
+  }
+
+  /* Genuine p5.brush hand-drawn ink circle on portico columns (Beat 2) */
+  .p5-circle {
+    position: absolute;
+    left: 466px;
+    top: 942px;
+    width: 195px;
+    height: auto;
+    mix-blend-mode: multiply;
+    z-index: 19;
+    display: none;
+  }
+
+  /* Real antique brass magnifying glass prop */
+  .prop-magnifier {
+    position: absolute;
+    left: 112px;
+    top: 852px;
+    width: 165px;
+    height: auto;
+    transform: rotate(-16deg);
+    filter: drop-shadow(0 12px 18px rgba(43, 45, 49, 0.24));
+    z-index: 20;
+  }
+
+  /* Hand-painted Permanent Marker annotation + genuine p5.brush underline (NO clipped text!) */
+  .p5-swipe {
+    position: absolute;
+    left: 408px;
+    top: 1192px;
+    width: 470px;
+    height: auto;
+    mix-blend-mode: multiply;
+    z-index: 14;
+    display: none;
+  }
+  .hand-note {
+    position: absolute;
+    left: 472px;
+    top: 1182px;
+    font-family: "Permanent Marker", "Bradley Hand", cursive;
+    font-size: 44px;
+    color: #2B2D31;
+    transform: rotate(-2.8deg);
+    white-space: nowrap;
+    z-index: 21;
+    display: none;
+  }
+
+  /* Clean word-synced highlighter caption strictly clear of bottom Reels safe zone (y <= 1360!) */
+  .caption-line {
+    position: absolute;
+    left: 70px;
+    right: 140px;
+    top: 1295px;
+    text-align: center;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-weight: 700;
+    font-size: 46px;
+    line-height: 1.25;
+    color: #2B2D31;
+    z-index: 30;
+  }
+  .cap-hl {
+    display: inline-block;
+    background: #7A2A14; /* >= 9.6:1 WCAG 7AAA with #FFFFFF */
+    color: #FFFFFF;
+    padding: 0 14px 4px;
+    box-shadow: 0 6px 14px rgba(122, 42, 20, 0.22);
+  }
+
+  body.beat-2 .p5-circle,
+  body.beat-2 .p5-swipe,
+  body.beat-2 .hand-note {
+    display: block;
+  }
+</style>
+</head>
+<body class="beat-2">
+  <div id="viewport">
+    <div class="grid-patch"></div>
+
+    <div class="fig-tag" id="el-fig">FIG. 01</div>
+
+    <!-- Real p5.brush watercolor/acrylic terracotta swipe -->
+    <img class="p5-brush-block" src="../assets/img_v2/a_b0_block_1.png" alt="" />
+
+    <div class="stat-card" id="el-stat">
+      <div class="stat-num">69</div>
+    </div>
+
+    <div class="subhead-flow" id="el-sub">
+      point check before you<br/>buy or invest in Bengaluru.
+    </div>
+
+    <!-- Framed archival CC0 photo print (thin border, tape strip, ZERO plastic blob silhouette!) -->
+    <div class="photo-plate-wrap" id="el-photo">
+      <div class="tape-strip"></div>
+      <img src="../assets/img_v2/vidhana_archival_plate.png" alt="Vidhana Soudha Bengaluru" />
+    </div>
+
+    <img class="p5-circle" id="el-circle" src="../assets/img_v2/a_b1_circle0_1.png" alt="" />
+    <img class="prop-magnifier" id="el-mag" src="../assets/img_v2/magnifier.png" alt="" />
+
+    <img class="p5-swipe" src="../assets/img_v2/a_b0_note_swipe_1.png" alt="" />
+    <div class="hand-note" id="el-note">before you sign.</div>
+
+    <div class="caption-line" id="el-cap">
+      <span id="cap-content">buy or invest in <span class="cap-hl">Bengaluru.</span></span>
+    </div>
+
+    <div class="tex-paper"></div>
+    <div class="tex-specks"></div>
+    <div class="vignette"></div>
+  </div>
+
+  <script>
+    window.__setBeat = (beat) => {
+      document.body.className = beat === 2 ? "beat-2" : "beat-1";
+      const sub = document.getElementById("el-sub");
+      const cap = document.getElementById("cap-content");
+      if (beat === 1) {
+        sub.innerHTML = "Point Audit<br/>Protocol.";
+        cap.innerHTML = 'We run a <span class="cap-hl">69-point</span> check';
+      } else {
+        sub.innerHTML = "Bengaluru<br/>Real Estate.";
+        cap.innerHTML = 'before you buy or invest in <span class="cap-hl">Bengaluru.</span>';
+      }
+    };
+  </script>
+</body>
+</html>

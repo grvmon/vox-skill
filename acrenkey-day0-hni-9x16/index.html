@@ -1,0 +1,1004 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Acre&Key Day 0 — UHNI Editorial Architecture (9:16)</title>
+<script src="gsap.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #EFE9DC;
+  }
+
+  #viewport {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #EFE9DC;
+  }
+
+  /* Continuous 7600 x 4400 Archival Cotton Drafting Table */
+  #desk-world {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 7600px;
+    height: 4400px;
+    transform-origin: 0 0;
+    background-color: #EFE9DC;
+    background-image:
+      radial-gradient(rgba(43, 45, 49, 0.06) 1.4px, transparent 1.4px),
+      linear-gradient(rgba(158, 142, 130, 0.11) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(158, 142, 130, 0.11) 1px, transparent 1px);
+    background-size: 20px 20px, 80px 80px, 80px 80px;
+  }
+
+  /* Screen-fixed paper grain & soft edge depth */
+  .paper-overlay {
+    position: absolute;
+    inset: 0;
+    background-image: url("assets/tex/paper.jpg");
+    background-size: cover;
+    mix-blend-mode: multiply;
+    opacity: 0.22;
+    pointer-events: none;
+    z-index: 80;
+  }
+  .vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 78% 76% at 48% 50%, transparent 58%, rgba(30, 32, 36, 0.22) 100%);
+    pointer-events: none;
+    z-index: 82;
+  }
+
+  /* UHNI Fixed Editorial Header Lockup inside Reels Safe Zone (x: 68..936, top >= 204) */
+  .hud-header {
+    position: absolute;
+    left: 68px;
+    width: 868px;
+    top: 206px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid rgba(43, 45, 49, 0.22);
+    z-index: 75;
+    pointer-events: none;
+  }
+  .hud-dossier-id {
+    font-family: "Courier New", monospace;
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: 2.2px;
+    color: #804526;
+    background: rgba(250, 248, 244, 0.92);
+    padding: 5px 12px;
+    border-left: 4px solid #804526;
+  }
+  .hud-brand {
+    font-family: "Futura", "Avenir Next", sans-serif;
+    font-weight: 500;
+    font-size: 23px;
+    letter-spacing: 2px;
+    color: #FAF8F4;
+    background: #2B2D31;
+    padding: 5px 16px 6px 16px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
+  }
+  .hud-brand b {
+    color: #E88D67;
+    font-weight: 500;
+  }
+
+  /* Verified Phrase Caption Plaque inside Safe Zone (y: 1418px, crisp AAA parchment) */
+  #caption-wrap {
+    position: absolute;
+    left: 68px;
+    width: 868px;
+    top: 1416px;
+    z-index: 78;
+    pointer-events: none;
+    display: flex;
+    justify-content: flex-start;
+  }
+  #caption-pill {
+    display: inline-block;
+    max-width: 856px;
+    background: rgba(250, 247, 240, 0.96);
+    border: 1.5px solid rgba(43, 45, 49, 0.20);
+    border-left: 7px solid #804526;
+    padding: 13px 20px;
+    box-shadow: 0 12px 28px rgba(30, 24, 18, 0.16);
+    font-family: "Baskerville", "Georgia", serif;
+    font-weight: 700;
+    font-size: 31px;
+    line-height: 1.25;
+    color: #1E2024;
+    opacity: 0;
+  }
+  #caption-pill.dark-mode {
+    background: rgba(26, 28, 31, 0.94);
+    border-color: rgba(212, 175, 55, 0.42);
+    border-left-color: #D4AF37;
+    color: #FAF8F4;
+  }
+  .cap-word {
+    display: inline;
+    padding: 1px 3px;
+    border-radius: 3px;
+  }
+  .cap-word.active {
+    background: linear-gradient(90deg, #E88D67, #C96B45);
+    color: #1A1816;
+  }
+  .dark-mode .cap-word.active {
+    background: linear-gradient(90deg, #D4AF37, #E5C158);
+    color: #141518;
+  }
+
+  /* Shared Architectural Editorial Sheet Styles */
+  .vellum-board {
+    position: absolute;
+    background: radial-gradient(circle at 32% 24%, #FCF9F2 0%, #F4DFCF 54%, #E8C5AC 100%);
+    border: 1.5px solid rgba(43, 45, 49, 0.20);
+    box-shadow:
+      0 2px 4px rgba(24, 18, 12, 0.10),
+      0 18px 40px rgba(24, 18, 12, 0.20),
+      0 36px 76px rgba(24, 18, 12, 0.12);
+  }
+  .vellum-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(120, 108, 96, 0.10) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(120, 108, 96, 0.10) 1px, transparent 1px);
+    background-size: 28px 28px;
+    pointer-events: none;
+  }
+  .copper-spine {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 14px;
+    background: linear-gradient(180deg, #E88D67 0%, #9E3F23 100%);
+  }
+  .brass-clip {
+    position: absolute;
+    width: 44px;
+    height: 18px;
+    border: 3px solid #B59246;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #E9D293, #9B7732);
+    box-shadow: 0 3px 6px rgba(0,0,0,0.28);
+    z-index: 29;
+  }
+  .brass-pin {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 30%, #FFF3C4 0%, #D4AF37 52%, #7D5E18 100%);
+    box-shadow: 2px 5px 10px rgba(0, 0, 0, 0.34);
+    z-index: 30;
+  }
+  .mask-tape {
+    position: absolute;
+    width: 128px;
+    height: 32px;
+    background: rgba(235, 222, 178, 0.72);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    z-index: 26;
+  }
+
+  /* Typography */
+  .fig-kicker {
+    display: inline-block;
+    font-family: "Courier New", monospace;
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: 2.2px;
+    color: #804526;
+    background: #FAF6EE;
+    border: 1.5px solid #804526;
+    padding: 6px 14px;
+    box-shadow: 3px 4px 0 rgba(128, 69, 38, 0.25);
+  }
+  .red-kicker {
+    color: #FAF8F4;
+    background: #A82420;
+    border-color: #7D1410;
+    box-shadow: 3px 4px 0 rgba(43, 45, 49, 0.35);
+  }
+  .uhni-display {
+    font-family: "Didot", "Bodoni 72", "Georgia", serif;
+    font-weight: 700;
+    color: #1E2024;
+    line-height: 1.07;
+    letter-spacing: -0.4px;
+  }
+  .copper-mark {
+    display: inline-block;
+    background: linear-gradient(90deg, #E88D67 0%, #9E3F23 100%);
+    color: #FAF8F4;
+    padding: 2px 14px 4px 12px;
+    box-shadow: 0 4px 12px rgba(158, 63, 35, 0.24);
+  }
+  .crimson-swipe {
+    display: inline-block;
+    background: #A82420;
+    color: #FAF8F4;
+    padding: 2px 14px 4px 12px;
+    box-shadow: 4px 5px 0 rgba(30, 32, 36, 0.80);
+  }
+  .cutout-shadow {
+    filter: drop-shadow(0 18px 26px rgba(32, 22, 14, 0.26));
+  }
+  .geo-pill {
+    display: inline-block;
+    font-family: "Courier New", monospace;
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: 1.5px;
+    padding: 7px 14px;
+    background: #FAF6EE;
+    color: #1E2024;
+    border: 1.5px solid #2B2D31;
+    border-left: 7px solid #804526;
+    box-shadow: 0 5px 12px rgba(24, 18, 12, 0.14);
+  }
+
+  /* Scene 2: Agreement to Sell Fine-Print clauses + Brass Loupe */
+  .deed-sheet {
+    position: absolute;
+    background: #FCF9F2;
+    border: 1.5px solid #B9AB99;
+    padding: 26px 28px;
+    box-shadow: 0 18px 42px rgba(28, 22, 16, 0.22);
+    font-family: "Baskerville", "Georgia", serif;
+  }
+  .deed-clause {
+    border-left: 4px solid rgba(43, 45, 49, 0.25);
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    background: rgba(247, 241, 230, 0.55);
+  }
+  .deed-clause-head {
+    font-family: "Courier New", monospace;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 1px;
+    color: #55555A;
+    margin-bottom: 4px;
+  }
+  .deed-clause-body {
+    font-size: 20px;
+    line-height: 1.32;
+    color: #1E2024;
+  }
+  .clause-flag {
+    display: inline-block;
+    margin-top: 6px;
+    font-family: "Courier New", monospace;
+    font-weight: 700;
+    font-size: 17px;
+    letter-spacing: 1px;
+    color: #FAF8F4;
+    background: #A82420;
+    padding: 3px 10px;
+    opacity: 0;
+  }
+  #brass-loupe {
+    position: absolute;
+    width: 210px;
+    height: 210px;
+    z-index: 28;
+    pointer-events: none;
+    filter: drop-shadow(0 16px 26px rgba(20, 14, 8, 0.36));
+  }
+  .loupe-handle {
+    position: absolute;
+    left: 148px;
+    top: 148px;
+    width: 24px;
+    height: 118px;
+    transform-origin: top center;
+    transform: rotate(-42deg);
+    background: linear-gradient(90deg, #2B2D31, #55555A 45%, #1E2024);
+    border: 2px solid #C5A059;
+    border-radius: 0 0 12px 12px;
+    box-shadow: 4px 10px 18px rgba(0, 0, 0, 0.28);
+  }
+
+  /* Scene 3B: Price Comp Ledger */
+  .comp-card {
+    background: #1E2024;
+    color: #FAF8F4;
+    padding: 20px 24px;
+    border-left: 9px solid #A82420;
+    box-shadow: 0 16px 36px rgba(18, 18, 20, 0.28);
+  }
+  .comp-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(250, 248, 244, 0.14);
+    font-family: "Courier New", monospace;
+  }
+  .comp-val {
+    font-family: "Bodoni 72", "Georgia", serif;
+    font-size: 36px;
+    font-weight: 700;
+  }
+
+  /* Scene 3C Ink Stamp with physical parchment imprint grain */
+  .audit-stamp {
+    font-family: "Impact", "Avenir Next Condensed", sans-serif;
+    font-size: 30px;
+    letter-spacing: 2.5px;
+    color: #9E1F1B;
+    border: 5px solid #9E1F1B;
+    padding: 8px 18px;
+    background: rgba(252, 248, 240, 0.88);
+    box-shadow: inset 0 0 0 2px rgba(158, 31, 27, 0.28), 0 8px 20px rgba(0, 0, 0, 0.14);
+    filter: url(#ink-rough);
+    opacity: 0;
+  }
+
+  /* Scene 4 Check Card */
+  .audit-check-item {
+    background: #FCF9F2;
+    border: 1.5px solid rgba(43, 45, 49, 0.24);
+    border-left: 7px solid #804526;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: "Courier New", monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: #1E2024;
+    box-shadow: 0 6px 14px rgba(24, 18, 12, 0.10);
+    opacity: 0;
+  }
+  .check-box {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid #2E6F40;
+    color: #2E6F40;
+    background: rgba(46, 111, 64, 0.10);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "SignPainter", "Georgia", serif;
+    font-size: 21px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* Scene 5 Syllabus Cards */
+  .lesson-card {
+    background: #FAF6EE;
+    border: 1.5px solid rgba(43, 45, 49, 0.24);
+    border-left: 9px solid #804526;
+    padding: 13px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 10px 22px rgba(24, 18, 12, 0.13);
+    opacity: 0;
+  }
+  .lesson-day {
+    font-family: "Courier New", monospace;
+    font-weight: 700;
+    font-size: 18px;
+    color: #804526;
+    letter-spacing: 1.4px;
+  }
+  .lesson-topic {
+    font-family: "Baskerville", "Georgia", serif;
+    font-weight: 700;
+    font-size: 24px;
+    color: #1E2024;
+  }
+
+  /* Scene 6 Obsidian Closer */
+  .obsidian-board {
+    position: absolute;
+    background: radial-gradient(circle at 50% 35%, #2B2D31 0%, #191B1E 70%, #101114 100%);
+    border: 2px solid #C5A059;
+    box-shadow: 0 28px 64px rgba(10, 12, 14, 0.45);
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <filter id="ink-rough" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.12" numOctaves="2" result="n" />
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" />
+  </filter>
+</svg>
+<div id="viewport">
+  <div id="desk-world">
+
+    <!-- ==================== WORLD-SPACE ARCHITECTURAL COPPER THREAD SVG ==================== -->
+    <svg viewBox="0 0 7600 4400" style="position:absolute; inset:0; width:7600px; height:4400px; pointer-events:none; z-index:24;">
+      <path id="wire-1-2" d="M 1310 920 Q 1680 820 2050 920"
+        fill="none" stroke="#9E3F23" stroke-width="6" stroke-linecap="round"
+        stroke-dasharray="900" stroke-dashoffset="900" />
+      <path id="wire-2-3" d="M 2940 940 Q 3200 1030 3470 940"
+        fill="none" stroke="#9E3F23" stroke-width="6" stroke-linecap="round"
+        stroke-dasharray="650" stroke-dashoffset="650" />
+      <path id="wire-3-4" d="M 6540 1510 Q 6580 1980 6220 2320"
+        fill="none" stroke="#9E3F23" stroke-width="6" stroke-linecap="round"
+        stroke-dasharray="1050" stroke-dashoffset="1050" />
+      <path id="wire-4-5" d="M 5410 2850 Q 4980 2740 4560 2850"
+        fill="none" stroke="#9E3F23" stroke-width="6" stroke-linecap="round"
+        stroke-dasharray="950" stroke-dashoffset="950" />
+      <path id="wire-5-6" d="M 2620 2850 Q 2140 2740 1660 2850"
+        fill="none" stroke="#D4AF37" stroke-width="6" stroke-linecap="round"
+        stroke-dasharray="1050" stroke-dashoffset="1050" />
+    </svg>
+
+    <!-- ==================== CLUSTER 1: THE 69-POINT FIDUCIARY ANCHOR (wx=910, wy=940) ==================== -->
+    <div id="cluster1">
+      <div class="vellum-board" style="left:430px; top:200px; width:910px; height:1420px;">
+        <div class="vellum-grid"></div>
+        <div class="copper-spine"></div>
+      </div>
+      <div class="mask-tape" style="left:480px; top:188px; transform:rotate(-7deg);"></div>
+
+      <!-- Coordinate Telemetry & Kicker (inside x: 470..1270, mapped to screen x: 68..890) -->
+      <div style="position:absolute; left:478px; top:305px; width:810px; display:flex; justify-content:space-between; align-items:center; z-index:20;">
+        <span class="fig-kicker">EXHIBIT 01 // AUDIT PROTOCOL</span>
+        <span style="font-family:'Courier New',monospace; font-size:17px; font-weight:700; color:#55555A; letter-spacing:1px;">12.9716° N · BLR</span>
+      </div>
+
+      <!-- Hero 69 Ledger Plaque -->
+      <div id="c1-stat-box" class="wobble-12" style="position:absolute; left:478px; top:368px; width:810px; background:#2B2D31; padding:22px 28px; border-bottom:8px solid #C5A059; box-shadow:0 18px 36px rgba(24,20,16,0.25); display:flex; align-items:center; gap:26px; z-index:20;">
+        <div style="background:linear-gradient(155deg,#E88D67,#9E3F23); color:#FAF8F4; padding:8px 24px; text-align:center; box-shadow:0 8px 18px rgba(0,0,0,0.3);">
+          <div id="c1-num" style="font-family:'Bodoni 72','Didot','Georgia',serif; font-weight:700; font-size:128px; line-height:0.92;">00</div>
+        </div>
+        <div style="flex:1; color:#FAF8F4;">
+          <div style="font-family:'Futura','Avenir Next',sans-serif; font-size:36px; font-weight:700; letter-spacing:1.2px; line-height:1.12; margin-bottom:10px;">
+            POINT DUE DILIGENCE CHECK
+          </div>
+          <div style="font-family:'Courier New',monospace; font-size:17px; letter-spacing:1.3px; color:#E88D67; border-top:1px solid rgba(250,248,244,0.20); padding-top:8px;">
+            LEGAL · VALUATION · CORRIDOR · BUILDER
+          </div>
+        </div>
+      </div>
+
+      <!-- Headline -->
+      <div class="uhni-display" id="c1-head" style="position:absolute; left:478px; top:602px; width:810px; font-size:46px; z-index:20; opacity:0;">
+        Before you <span class="copper-mark">buy or invest</span><br>
+        in Bengaluru real estate.
+      </div>
+
+      <!-- Colored torn map islands + HNI Decision Tags -->
+      <div id="c1-mid" style="position:absolute; left:478px; top:745px; width:810px; height:320px; z-index:16;">
+        <img class="cutout-shadow wobble-12" src="assets/img/map_islands.png" style="position:absolute; right:0px; top:-10px; width:460px; height:auto; clip-path:inset(0 0 0 18px);" alt="">
+        <div class="geo-pill" id="c1-tag1" style="position:absolute; left:0; top:48px; opacity:0;">01 · END-USE RESIDENCE</div>
+        <div class="geo-pill" id="c1-tag2" style="position:absolute; left:0; top:122px; opacity:0;">02 · CAPITAL ALLOCATION</div>
+        <div class="geo-pill" id="c1-tag3" style="position:absolute; left:0; top:196px; border-left-color:#D4AF37; opacity:0;">03 · A-KHATA &amp; UDS VERIFIED</div>
+      </div>
+
+      <!-- HD Full-Color Bengaluru Skyline Strip -->
+      <img id="c1-skyline" src="assets/img/bengaluru_skyline.png" style="position:absolute; left:472px; top:1058px; width:824px; height:auto; z-index:15;" alt="">
+
+      <div class="brass-pin" style="left:1298px; top:908px;"></div>
+    </div>
+
+    <!-- ==================== CLUSTER 2: FINE PRINT RED FLAGS (wx=2490, wy=940) ==================== -->
+    <div id="cluster2">
+      <div class="vellum-board" style="left:2020px; top:200px; width:940px; height:1420px;">
+        <div class="vellum-grid"></div>
+        <div class="copper-spine"></div>
+      </div>
+      <div class="brass-pin" style="left:2038px; top:908px;"></div>
+
+      <div style="position:absolute; left:2070px; top:305px; width:820px; display:flex; justify-content:space-between; align-items:center; z-index:20;">
+        <span class="fig-kicker red-kicker">EXHIBIT 02 // FINE PRINT AUDIT</span>
+        <span style="font-family:'Courier New',monospace; font-size:17px; font-weight:700; color:#55555A;">AGREEMENT TO SELL</span>
+      </div>
+
+      <div class="uhni-display" id="c2-head" style="position:absolute; left:2070px; top:368px; width:820px; font-size:44px; z-index:20;">
+        Buyers &amp; investors miss the<br>
+        <span class="crimson-swipe">red flags hiding in fine print.</span>
+      </div>
+
+      <!-- Layered Parchment Folio + Colored Wax Legal Dossier cleared beside tabs -->
+      <img class="cutout-shadow" src="assets/img/legal_folio.png" style="position:absolute; left:2065px; top:505px; width:560px; height:auto; z-index:12; opacity:0.88;" alt="">
+      <img class="cutout-shadow wobble-12" src="assets/img/legal_wax_dossier.png" style="position:absolute; left:2772px; top:600px; width:175px; height:auto; z-index:18;" alt="">
+
+      <!-- Crisp Readable Agreement Specimen with Karnataka Adjudication Strip & Animated Flags -->
+      <div class="brass-clip" style="left:2125px; top:546px;"></div>
+      <div class="deed-sheet" style="left:2090px; top:555px; width:640px; z-index:20;">
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#E9E2D4; border:1px solid #C2B6A3; padding:6px 12px; margin-bottom:12px; font-family:'Courier New',monospace; font-size:13px; font-weight:700; color:#2B2D31;">
+          <span>INDIA NON-JUDICIAL · KARNATAKA e-STAMP</span>
+          <span style="color:#804526;">SH-14 // REG. DEED</span>
+        </div>
+        <div style="font-family:'Courier New',monospace; font-size:15px; font-weight:700; letter-spacing:1.8px; color:#804526; border-bottom:2px solid #2B2D31; padding-bottom:6px; margin-bottom:14px;">
+          SCHEDULE A · CLAUSES EXCERPT (PAGES 41–118)
+        </div>
+
+        <div class="deed-clause" id="c2-cl1">
+          <div class="deed-clause-head">CLAUSE 14.3 // AREA &amp; LOADING</div>
+          <div class="deed-clause-body">Allottee acknowledges super built-up pricing includes common circulation beyond net carpet ratio.</div>
+          <span class="clause-flag" id="c2-flag1">RED FLAG: 34% HIDDEN LOADING</span>
+        </div>
+
+        <div class="deed-clause" id="c2-cl2">
+          <div class="deed-clause-head">CLAUSE 19.1 // TITLE INDEMNITY</div>
+          <div class="deed-clause-body">Prior conveyance records between 1998–2004 remain unverified against ancestral partition deeds.</div>
+          <span class="clause-flag" id="c2-flag2">RED FLAG: MOTHER DEED GAP</span>
+        </div>
+
+        <div class="deed-clause" id="c2-cl3" style="margin-bottom:4px;">
+          <div class="deed-clause-head">SCHEDULE C // OC &amp; POSSESSION</div>
+          <div class="deed-clause-body">Developer grace extension invokes force majeure without accrued interest penalty cap.</div>
+          <span class="clause-flag" id="c2-flag3">RED FLAG: NO OC PENALTY CAP</span>
+        </div>
+      </div>
+
+      <!-- Sticky red index flags protruding cleanly off right page edge -->
+      <div style="position:absolute; left:2715px; top:650px; background:#A82420; color:#FAF8F4; font-family:'Courier New',monospace; font-weight:700; font-size:13px; padding:5px 10px; box-shadow:0 3px 8px rgba(0,0,0,0.2); z-index:21;">FLAG 01</div>
+      <div style="position:absolute; left:2715px; top:775px; background:#804526; color:#FAF8F4; font-family:'Courier New',monospace; font-weight:700; font-size:13px; padding:5px 10px; box-shadow:0 3px 8px rgba(0,0,0,0.2); z-index:21;">FLAG 02</div>
+      <div style="position:absolute; left:2715px; top:898px; background:#A82420; color:#FAF8F4; font-family:'Courier New',monospace; font-weight:700; font-size:13px; padding:5px 10px; box-shadow:0 3px 8px rgba(0,0,0,0.2); z-index:21;">FLAG 03</div>
+
+      <!-- Hollow Crystal-Glass Brushed Brass Optical Magnifier Loupe -->
+      <div id="brass-loupe" style="left:2440px; top:560px; opacity:0;">
+        <svg viewBox="0 0 210 210" style="width:210px; height:210px; display:block; overflow:visible;">
+          <defs>
+            <linearGradient id="brassRim" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#8B6520" />
+              <stop offset="30%" stop-color="#F7E5A3" />
+              <stop offset="65%" stop-color="#704F16" />
+              <stop offset="100%" stop-color="#DFBA57" />
+            </linearGradient>
+          </defs>
+          <circle cx="105" cy="105" r="94" fill="rgba(255, 252, 240, 0.05)" stroke="url(#brassRim)" stroke-width="14" />
+          <circle cx="105" cy="105" r="86" fill="none" stroke="rgba(43, 45, 49, 0.24)" stroke-width="2" />
+          <path d="M 48 64 A 70 70 0 0 1 114 38" fill="none" stroke="rgba(255, 255, 255, 0.55)" stroke-width="5" stroke-linecap="round" />
+        </svg>
+        <div class="loupe-handle"></div>
+      </div>
+
+      <div class="brass-pin" style="left:2928px; top:928px;"></div>
+    </div>
+
+    <!-- ==================== CLUSTER 3: THREE RISK PILLARS TRIPTYCH (wx=3900 / 5060 / 6220, wy=940) ==================== -->
+    <div id="cluster3">
+      <div class="vellum-board" style="left:3440px; top:200px; width:3280px; height:1420px;">
+        <div class="vellum-grid"></div>
+        <div class="copper-spine"></div>
+      </div>
+      <div class="brass-pin" style="left:3458px; top:928px;"></div>
+
+      <!-- SUB-BEAT 3A: THE WRONG LOCATION (wx=3900) -->
+      <div style="position:absolute; left:3495px; top:305px; width:810px; z-index:20;">
+        <span class="fig-kicker red-kicker">RISK 01 // MICRO-MARKET AUDIT</span>
+        <div class="uhni-display" style="font-size:56px; margin-top:14px;">
+          The <span class="crimson-swipe">wrong location.</span>
+        </div>
+      </div>
+      <div style="position:absolute; left:3495px; top:518px; width:810px; height:810px; background:#FAF6EE; border:1.5px solid rgba(43,45,49,0.22); padding:20px; box-shadow:0 18px 40px rgba(24,18,12,0.18); z-index:16;">
+        <img src="assets/img/zoning_parcels_bg.png" style="width:100%; height:400px; object-fit:cover; display:block; border:1px solid #C8B9AE;" alt="">
+        <div style="position:absolute; left:22px; bottom:94px; width:292px; display:flex; flex-direction:column; gap:10px; z-index:21;">
+          <div class="geo-pill" style="border-left-color:#A82420; font-size:15px; padding:7px 11px;">✗ NALA BUFFER RISK</div>
+          <div class="geo-pill" style="border-left-color:#A82420; font-size:15px; padding:7px 11px;">✗ CAUVERY &amp; TANKER LAG</div>
+          <div class="geo-pill" style="border-left-color:#A82420; font-size:15px; padding:7px 11px;">✗ OVERSUPPLIED MICRO-POCKET</div>
+        </div>
+        <img class="cutout-shadow wobble-12" src="assets/img/metro_corridor_3d.png" style="position:absolute; right:18px; bottom:92px; width:460px; height:auto; z-index:20;" alt="">
+        <div class="geo-pill" style="position:absolute; left:22px; bottom:24px; width:766px; border-left-color:#A82420; font-size:18px; background:#1E2024; color:#FAF8F4;">
+          SITE CORRIDOR AUDIT: CDP ZONING · DRAINAGE · METRO ACCESS
+        </div>
+      </div>
+
+      <!-- SUB-BEAT 3B: A PRICE THAT'S TOO HIGH (wx=5060) -->
+      <div style="position:absolute; left:4655px; top:305px; width:810px; z-index:20;">
+        <span class="fig-kicker red-kicker">RISK 02 // VALUATION DISCIPLINE</span>
+        <div class="uhni-display" style="font-size:54px; margin-top:14px;">
+          A price <span class="crimson-swipe">that's too high.</span>
+        </div>
+      </div>
+      <div style="position:absolute; left:4655px; top:512px; width:810px; height:820px; z-index:16;">
+        <div style="background:#FAF6EE; border:1.5px solid rgba(43,45,49,0.22); padding:16px; box-shadow:0 18px 40px rgba(24,18,12,0.18);">
+          <img src="assets/img/iso_residence.png" style="width:410px; height:auto; display:block; margin:0 auto;" alt="">
+          <img src="assets/img/floorplan_tower.png" style="width:100%; height:132px; object-fit:cover; margin-top:8px; border:1px solid #C8B9AE;" alt="">
+        </div>
+        <div class="comp-card" id="c3b-ledger" style="margin-top:14px;">
+          <div style="font-family:'Courier New',monospace; font-size:14px; letter-spacing:1.2px; color:#D4AF37; margin-bottom:6px;">
+            NET USABLE CARPET SPREAD (+34% HIDDEN LOADING)
+          </div>
+          <div style="display:flex; height:18px; width:100%; margin-bottom:10px; border:1px solid rgba(250,248,244,0.25);">
+            <div style="width:66%; background:#C8B9AE;"></div>
+            <div style="width:34%; background:repeating-linear-gradient(-45deg,#A82420,#A82420 6px,#701411 6px,#701411 12px);"></div>
+          </div>
+          <div class="comp-row">
+            <span style="font-size:16px; color:#C8B9AE;">DEVELOPER QUOTED (SUPER-AREA)</span>
+            <span class="comp-val" style="color:#E88D67;">₹38,500<small style="font-size:17px;">/sf</small></span>
+          </div>
+          <div class="comp-row" style="border-bottom:none; padding-bottom:2px;">
+            <span style="font-size:16px; color:#FAF8F4;">VERIFIED UDS &amp; COMP VALUE</span>
+            <span class="comp-val" style="color:#D4AF37;">₹31,200<small style="font-size:17px;">/sf</small></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-BEAT 3C: HIDDEN LEGAL PROBLEMS (wx=6220) -->
+      <div style="position:absolute; left:5815px; top:305px; width:810px; z-index:20;">
+        <span class="fig-kicker red-kicker">RISK 03 // TITLE &amp; RERA AUDIT</span>
+        <div class="uhni-display" style="font-size:54px; margin-top:14px;">
+          Hidden <span class="crimson-swipe">legal problems.</span>
+        </div>
+      </div>
+      <div style="position:absolute; left:5815px; top:525px; width:810px; height:790px; background:#FAF6EE; border:1.5px solid rgba(43,45,49,0.22); padding:28px; box-shadow:0 18px 40px rgba(24,18,12,0.18); z-index:16;">
+        <img class="cutout-shadow wobble-12" src="assets/img/legal_wax_dossier.png" style="position:absolute; left:30px; top:40px; width:320px; height:auto; z-index:18;" alt="">
+        <div style="position:absolute; left:365px; top:50px; width:410px; font-family:'Courier New',monospace; color:#1E2024;">
+          <div style="font-weight:700; font-size:19px; border-bottom:2px solid #1E2024; padding-bottom:8px; margin-bottom:14px;">
+            STATUTORY TITLE CHECKS
+          </div>
+          <div class="geo-pill" style="display:block; margin-bottom:12px; border-left-color:#A82420;">✗ 30-YR EC CHAIN GAP</div>
+          <div class="geo-pill" style="display:block; margin-bottom:12px; border-left-color:#A82420;">✗ PENDING PARTITION SUIT</div>
+          <div class="geo-pill" style="display:block; margin-bottom:12px; border-left-color:#A82420;">✗ RERA OC DEVIATION</div>
+        </div>
+        <div class="audit-stamp" id="c3c-stamp" style="position:absolute; left:185px; bottom:85px; transform:rotate(-8deg) scale(1.25); z-index:25;">
+          ENCUMBRANCE FLAGGED
+        </div>
+      </div>
+
+      <div class="brass-pin" style="left:6528px; top:1498px;"></div>
+    </div>
+
+    <!-- ==================== CLUSTER 4: ON-GROUND RESEARCH (wx=5900, wy=2850) ==================== -->
+    <div id="cluster4">
+      <div class="vellum-board" style="left:5420px; top:2100px; width:960px; height:1420px;">
+        <div class="vellum-grid"></div>
+        <div class="copper-spine"></div>
+      </div>
+      <div class="brass-pin" style="left:6208px; top:2308px;"></div>
+
+      <div style="position:absolute; left:5475px; top:2205px; width:820px; z-index:20;">
+        <span class="fig-kicker">EXHIBIT 04 // FIELD VERIFICATION</span>
+        <div class="uhni-display" style="font-size:45px; margin-top:14px;">
+          Built on <span class="copper-mark">due diligence</span><br>
+          from real on-ground research.
+        </div>
+      </div>
+
+      <!-- Sharp Architectural Contour & Corridor Pan + RCC/Mivan Cutaway + Grounded Advisory Table -->
+      <div style="position:absolute; left:5475px; top:2440px; width:820px; height:290px; overflow:hidden; border:2px solid #2B2D31; background:#FAF6EE; box-shadow:0 16px 34px rgba(24,18,12,0.18); z-index:16;">
+        <div id="c4-masterplan" style="position:absolute; left:0px; top:0px; width:1900px; height:290px; display:flex; align-items:center; gap:18px; background:linear-gradient(90deg, #EFE9DC, #F7F2E8);">
+          <img src="assets/img/metro_corridor_3d.png" style="height:286px; width:auto; display:block;" alt="">
+          <img src="assets/img/luxury_towers.png" style="height:282px; width:auto; display:block;" alt="">
+          <img src="assets/img/contour_curves_bg.png" style="height:286px; width:auto; display:block;" alt="">
+        </div>
+        <div style="position:absolute; left:16px; top:16px; background:rgba(26,28,31,0.92); color:#D4AF37; font-family:'Courier New',monospace; font-weight:700; font-size:15px; padding:5px 12px; letter-spacing:1.4px; z-index:4;">
+          PHYSICAL SITE WALK &amp; INFRASTRUCTURE AUDIT
+        </div>
+      </div>
+
+      <div style="position:absolute; left:5475px; top:2752px; width:820px; height:320px; z-index:17;">
+        <div style="position:absolute; left:0; top:0; width:340px; height:310px; background:#FAF6EE; border:1.5px solid rgba(43,45,49,0.22); padding:14px; box-shadow:0 14px 28px rgba(24,18,12,0.14); text-align:center;">
+          <img src="assets/img/structural_cutaway.png" style="width:240px; height:auto; margin:0 auto; display:block;" alt="">
+          <div style="font-family:'Courier New',monospace; font-size:15px; font-weight:700; color:#804526; margin-top:6px;">RCC VS MIVAN WALL CORE</div>
+        </div>
+        <div style="position:absolute; right:0; top:0; width:455px; height:310px; background:#F2EBE0; border:1.5px solid rgba(43,45,49,0.22); padding:10px 12px 0 12px; box-shadow:0 14px 28px rgba(24,18,12,0.14); overflow:hidden;">
+          <div style="position:absolute; left:0; right:0; bottom:36px; height:64px; background:linear-gradient(180deg, #B28B67 0%, #866243 100%); border-top:2px solid #6E4E34; z-index:2;"></div>
+          <img src="assets/img/diligence_meeting.png" style="position:absolute; left:12px; right:12px; bottom:18px; width:431px; height:258px; object-fit:cover; object-position:center bottom; display:block; z-index:3;" alt="">
+          <div style="position:absolute; left:0; right:0; bottom:0; background:#1E2024; color:#FAF8F4; font-family:'Courier New',monospace; font-size:15px; font-weight:700; padding:11px 16px; border-top:3px solid #804526; z-index:4;">
+            PRIVATE BUYER DESK SIGN-OFF
+          </div>
+        </div>
+      </div>
+
+      <!-- 4-Domain Verified Checklist Matrix -->
+      <div style="position:absolute; left:5475px; top:3092px; width:820px; display:grid; grid-template-columns:1fr 1fr; gap:12px; z-index:20;">
+        <div class="audit-check-item" id="c4-chk1"><span class="check-box">✓</span> 30-YR TITLE &amp; EC TRACE</div>
+        <div class="audit-check-item" id="c4-chk2"><span class="check-box">✓</span> NOISE, LIGHT &amp; SOIL CHECK</div>
+        <div class="audit-check-item" id="c4-chk3"><span class="check-box">✓</span> ESCROW &amp; OC TRACK</div>
+        <div class="audit-check-item" id="c4-chk4"><span class="check-box">✓</span> TRUE UDS VALUATION</div>
+      </div>
+
+      <div class="brass-pin" style="left:5398px; top:2838px;"></div>
+    </div>
+
+    <!-- ==================== CLUSTER 5A & 5B: 30 DAYS TO CLARITY (wx=4150 -> 3050, wy=2850) ==================== -->
+    <div id="cluster5">
+      <div class="vellum-board" style="left:2620px; top:2100px; width:2010px; height:1420px;">
+        <div class="vellum-grid"></div>
+        <div class="copper-spine"></div>
+      </div>
+      <div class="brass-pin" style="left:4548px; top:2838px;"></div>
+
+      <!-- 5A: 30-DAY SYLLABUS (wx=4150) -->
+      <div style="position:absolute; left:3725px; top:2205px; width:820px; z-index:20;">
+        <span class="fig-kicker">EXHIBIT 05 // 30-DAY BRIEFING</span>
+        <div class="uhni-display" style="font-size:44px; margin-top:14px;">
+          Decoding Bengaluru real estate,<br>
+          <span class="copper-mark">one lesson a day.</span>
+        </div>
+      </div>
+
+      <div style="position:absolute; left:3725px; top:2425px; width:820px; height:360px; z-index:16;">
+        <img src="assets/img/arch_strips_bg.png" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0.32; border:1px solid #C8B9AE;" alt="">
+        <img class="cutout-shadow wobble-12" src="assets/img/ribbon_register.png" style="position:absolute; left:24px; top:20px; width:270px; height:auto; z-index:18;" alt="">
+        <img class="cutout-shadow" src="assets/img/luxury_towers.png" style="position:absolute; right:20px; top:14px; width:460px; height:auto; z-index:17;" alt="">
+      </div>
+
+      <div style="position:absolute; left:3725px; top:2812px; width:820px; display:flex; flex-direction:column; gap:12px; z-index:20;">
+        <div class="lesson-card" id="c5-les1"><span class="lesson-day">DAY 01</span><span class="lesson-topic">Undivided Share &amp; Land Equity</span></div>
+        <div class="lesson-card" id="c5-les2"><span class="lesson-day">DAY 07</span><span class="lesson-topic">Carpet Loading vs. Headline Rate</span></div>
+        <div class="lesson-card" id="c5-les3"><span class="lesson-day">DAY 15</span><span class="lesson-topic">Karnataka RERA Escrow Signals</span></div>
+        <div class="lesson-card" id="c5-les4"><span class="lesson-day">DAY 30</span><span class="lesson-topic">Institutional Closing Playbook</span></div>
+      </div>
+
+      <!-- 5B: CLARITY, NOT GUESSWORK (wx=3050) -->
+      <div style="position:absolute; left:2660px; top:2205px; width:810px; z-index:20;">
+        <span class="fig-kicker">EXHIBIT 06 // DECISION FRAMEWORK</span>
+        <div class="uhni-display" style="font-size:48px; margin-top:14px;">
+          Move forward with <span class="copper-mark">clarity,</span><br>
+          <span style="color:#55555A;">not guesswork.</span>
+        </div>
+      </div>
+
+      <div style="position:absolute; left:2660px; top:2455px; width:810px; height:620px; background:#FAF6EE; border:1.5px solid rgba(43,45,49,0.24); padding:16px; box-shadow:0 20px 44px rgba(24,18,12,0.18); z-index:16;">
+        <img src="assets/img/dual_floorplans.png" style="width:100%; height:495px; object-fit:cover; object-position:center; clip-path:inset(0 2% 0 2.5%); display:block;" alt="">
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#1E2024; color:#FAF8F4; padding:12px 20px; margin-top:10px;">
+          <span style="font-family:'Futura','Avenir Next',sans-serif; font-size:21px; letter-spacing:1.4px; color:#D4AF37;">69 / 69 VERIFIED CLARITY</span>
+          <span style="font-family:'Courier New',monospace; font-size:16px;">ORIENTATION · VASTU · YIELD</span>
+        </div>
+      </div>
+
+      <!-- Dismissed Guesswork Plaque with Animated Crimson Slash -->
+      <div id="c5-guess-wrap" style="position:absolute; left:2685px; top:3125px; width:760px; background:#EAE0D0; border:1.5px solid #9E8E82; padding:18px 26px; text-align:center; transform:rotate(-1deg); box-shadow:0 10px 22px rgba(24,18,12,0.14); z-index:19;">
+        <div style="font-family:'Courier New',monospace; font-weight:700; font-size:24px; letter-spacing:2px; color:#55555A;">
+          BROCHURE SPECULATION &amp; GUESSWORK
+        </div>
+        <svg viewBox="0 0 760 72" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;">
+          <path id="c5-strike" d="M 38 42 Q 380 28 722 36" fill="none" stroke="#A82420" stroke-width="9" stroke-linecap="round"
+            stroke-dasharray="740" stroke-dashoffset="740" />
+        </svg>
+      </div>
+
+      <div class="brass-pin" style="left:2608px; top:2838px;"></div>
+    </div>
+
+    <!-- ==================== CLUSTER 6: OBSIDIAN PRIVATE CONCIERGE CLOSER (wx=1200, wy=2850) ==================== -->
+    <div id="cluster6">
+      <div class="obsidian-board" style="left:710px; top:2010px; width:960px; height:1660px;"></div>
+      <img src="assets/img/deco_frame.png" style="position:absolute; left:835px; top:2240px; width:710px; height:auto; opacity:0.14; z-index:5;" alt="">
+      <div class="brass-pin" style="left:1648px; top:2838px;"></div>
+
+      <div style="position:absolute; left:790px; top:2190px; width:800px; text-align:center; z-index:20;">
+        <div id="c6-kicker" style="display:inline-block; font-family:'Courier New',monospace; font-weight:700; font-size:19px; letter-spacing:3px; color:#D4AF37; border-bottom:1.5px solid rgba(212,175,55,0.45); padding-bottom:8px; margin-bottom:20px; opacity:0;">
+          SERIES PREMIERE  ·  DAY 01 OF 30
+        </div>
+
+        <div id="c6-follow" style="font-family:'Didot','Bodoni 72','Georgia',serif; font-weight:700; font-size:56px; color:#FAF8F4; line-height:1.12; opacity:0;">
+          Follow <span style="background:linear-gradient(90deg,#E88D67,#9E3F23); padding:2px 18px 5px 18px; display:inline-block;">acre&amp;key</span><br>
+          for Day 01.
+        </div>
+
+        <div id="c6-rule" style="width:0px; height:2px; background:linear-gradient(90deg, transparent, #D4AF37, transparent); margin:24px auto;"></div>
+      </div>
+
+      <!-- Closer Table Maquette + Key + Wax Sealed Dossier mounted in museum charcoal-brass plinth -->
+      <div id="c6-visuals" style="position:absolute; left:795px; top:2500px; width:790px; height:585px; background:#FAF6EE; border:3px solid #C5A059; padding:14px; box-shadow:0 26px 60px rgba(0,0,0,0.55); z-index:16; opacity:0;">
+        <img src="assets/img/closer_keys_table.png" style="width:100%; height:100%; object-fit:cover; display:block; border:1px solid #C8B9AE;" alt="">
+      </div>
+
+      <!-- Concierge Brand Signature above bottom safe margin -->
+      <div style="position:absolute; left:790px; top:3125px; width:800px; text-align:center; z-index:22;">
+        <div id="c6-brand" style="font-family:'Futura','Avenir Next',sans-serif; font-weight:500; font-size:52px; letter-spacing:6px; color:#FAF8F4; opacity:0;">
+          acre<span style="color:#E88D67;">&amp;</span>key
+        </div>
+        <div id="c6-sub" style="font-family:'Didot','Bodoni 72','Georgia',serif; font-style:italic; font-size:32px; color:#E8DED0; margin-top:8px; opacity:0;">
+          Bengaluru’s Home Buyer Concierge
+        </div>
+        <div id="c6-cta" style="display:inline-block; margin-top:20px; font-family:'Courier New',monospace; font-weight:700; font-size:19px; letter-spacing:2.4px; color:#191B1E; background:#D4AF37; padding:9px 24px; opacity:0;">
+          FOLLOW @ACRENKEY · ACRENKEY.COM
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /desk-world -->
+
+  <!-- Safe-Zone Fixed Architectural Header & Active Word Caption -->
+  <div class="hud-header" id="hud-header">
+    <div class="hud-dossier-id" id="hud-fig">SERIES 00 // AUDIT BRIEFING</div>
+    <div class="hud-brand">acre<b>&amp;</b>key</div>
+  </div>
+
+  <div id="caption-wrap">
+    <div id="caption-pill"></div>
+  </div>
+
+  <div class="paper-overlay"></div>
+  <div class="vignette"></div>
+</div>
+
+<script>
+const CUES = [
+  { s: 0.00, e: 1.81, text: "We run a 69-point check", words: [{w:"We",s:0.0,e:0.201},{w:"run",s:0.201,e:0.434},{w:"a",s:0.434,e:0.635},{w:"69-point",s:0.635,e:1.421},{w:"check",s:1.421,e:1.81}] },
+  { s: 2.26, e: 4.42, text: "before you buy or invest in Bengaluru.", words: [{w:"before",s:2.26,e:2.643},{w:"you",s:2.643,e:2.835},{w:"buy",s:2.835,e:3.026},{w:"or",s:3.026,e:3.192},{w:"invest",s:3.192,e:3.575},{w:"in",s:3.575,e:3.74},{w:"Bengaluru.",s:3.74,e:4.42}] },
+  { s: 5.10, e: 7.88, text: "Most real estate buyers and investors in Bengaluru", words: [{w:"Most",s:5.1,e:5.355},{w:"real",s:5.355,e:5.61},{w:"estate",s:5.61,e:5.993},{w:"buyers",s:5.993,e:6.376},{w:"and",s:6.376,e:6.567},{w:"investors",s:6.567,e:7.141},{w:"in",s:7.141,e:7.306},{w:"Bengaluru",s:7.306,e:7.88}] },
+  { s: 8.07, e: 10.34, text: "miss the red flags hiding in the fine print.", words: [{w:"miss",s:8.07,e:8.314},{w:"the",s:8.314,e:8.497},{w:"red",s:8.497,e:8.68},{w:"flags",s:8.68,e:8.984},{w:"hiding",s:8.984,e:9.35},{w:"in",s:9.35,e:9.508},{w:"the",s:9.508,e:9.691},{w:"fine",s:9.691,e:9.935},{w:"print.",s:9.935,e:10.34}] },
+  { s: 10.94, e: 12.00, text: "The wrong location.", words: [{w:"The",s:10.94,e:11.12},{w:"wrong",s:11.12,e:11.421},{w:"location.",s:11.421,e:12.0}] },
+  { s: 12.55, e: 14.06, text: "A price that's too high.", words: [{w:"A",s:12.55,e:12.726},{w:"price",s:12.726,e:13.065},{w:"that's",s:13.065,e:13.473},{w:"too",s:13.473,e:13.677},{w:"high.",s:13.677,e:14.06}] },
+  { s: 14.58, e: 15.88, text: "Hidden legal problems.", words: [{w:"Hidden",s:14.58,e:14.958},{w:"legal",s:14.958,e:15.273},{w:"problems.",s:15.273,e:15.88}] },
+  { s: 16.35, e: 18.77, text: "That's why we built a due diligence approach,", words: [{w:"That's",s:16.35,e:16.706},{w:"why",s:16.706,e:16.884},{w:"we",s:16.884,e:17.037},{w:"built",s:17.037,e:17.333},{w:"a",s:17.333,e:17.487},{w:"due",s:17.487,e:17.665},{w:"diligence",s:17.665,e:18.198},{w:"approach,",s:18.198,e:18.77}] },
+  { s: 18.96, e: 20.83, text: "from real on-ground research.", words: [{w:"from",s:18.96,e:19.22},{w:"real",s:19.22,e:19.48},{w:"on-ground",s:19.48,e:20.203},{w:"research.",s:20.203,e:20.83}] },
+  { s: 21.30, e: 22.50, text: "For the next 30 days", words: [{w:"For",s:21.3,e:21.499},{w:"the",s:21.499,e:21.697},{w:"next",s:21.697,e:21.962},{w:"30",s:21.962,e:22.235},{w:"days",s:22.235,e:22.5}] },
+  { s: 22.77, e: 24.72, text: "we're decoding Bengaluru real estate,", words: [{w:"we're",s:22.77,e:23.06},{w:"decoding",s:23.06,e:23.523},{w:"Bengaluru",s:23.523,e:24.045},{w:"real",s:24.045,e:24.277},{w:"estate,",s:24.277,e:24.72}] },
+  { s: 24.90, e: 25.78, text: "one lesson a day,", words: [{w:"one",s:24.9,e:25.063},{w:"lesson",s:25.063,e:25.388},{w:"a",s:25.388,e:25.528},{w:"day,",s:25.528,e:25.78}] },
+  { s: 26.10, e: 28.44, text: "so you make your property decision with clarity", words: [{w:"so",s:26.1,e:26.249},{w:"you",s:26.249,e:26.422},{w:"make",s:26.422,e:26.653},{w:"your",s:26.653,e:26.883},{w:"property",s:26.883,e:27.345},{w:"decision",s:27.345,e:27.806},{w:"with",s:27.806,e:28.036},{w:"clarity",s:28.036,e:28.44}] },
+  { s: 28.84, e: 29.77, text: "not guesswork.", words: [{w:"not",s:28.84,e:29.044},{w:"guesswork.",s:29.044,e:29.77}] },
+  { s: 30.25, e: 32.15, text: "Follow Acre & Key for Day 1.", words: [{w:"Follow",s:30.25,e:30.683},{w:"Acre",s:30.683,e:30.971},{w:"&",s:30.971,e:31.158},{w:"Key",s:31.158,e:31.374},{w:"for",s:31.374,e:31.59},{w:"Day",s:31.59,e:31.806},{w:"1.",s:31.806,e:32.15}] },
+  { s: 32.67, e: 34.81, text: "Bengaluru's Home Buyer Concierge.", words: [{w:"Bengaluru's",s:32.67,e:33.438},{w:"Home",s:33.438,e:33.717},{w:"Buyer",s:33.717,e:34.067},{w:"Concierge.",s:34.067,e:34.81}] }
+];
+
+const desk = document.getElementById("desk-world");
+const capPill = document.getElementById("caption-pill");
+const hudHeader = document.getElementById("hud-header");
+const hudFig = document.getElementById("hud-fig");
+
+// Anchor world cam center slightly left of viewport center (x=502 vs 540) to preserve 142px right Reels action rail!
+const cam = { x: 882, y: 920, z: 0.99 };
+function applyCam() {
+  const tx = 502 - cam.x * cam.z;
+  const ty = 920 - cam.y * cam.z;
+  desk.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${cam.z})`;
+}
+
+// Restrained 12fps physical paper micro-wobble (frozen calmly after 34.85s)
+const wobbles = [...document.querySelectorAll(".wobble-12")];
+const baseTransforms = wobbles.map(el => el.style.transform || "");
+function applyOnTwos(t) {
+  const step = t >= 34.85 ? 418 : Math.floor(t * 12);
+  wobbles.forEach((el, idx) => {
+    const angle = Math.sin(step * 1.4 + idx * 2.1) * 0.28;
+    const dy = Math.cos(step * 1.1 + idx * 1.7) * 0.9;
+    el.style.transform = `${baseTransforms[idx]} translateY(${dy.toFixed(1)}px) rotate(${angle.toFixed(2)}deg)`;
+  });
+}
+
+function updateHUD(t) {
+  // Snap header off completely before obsidian closer arrives (no CSS transition ghosting)
+  hudHeader.style.display = t >= 29.95 ? "none" : "flex";
+  if (t < 4.75) hudFig.textContent = "DAY 00 // BENGALURU BRIEFING";
+  else if (t < 10.65) hudFig.textContent = "CLAUSE AUDIT // 01 OF 03";
+  else if (t < 16.15) hudFig.textContent = "CAPITAL PROTECTION // BLR";
+  else if (t < 21.10) hudFig.textContent = "SITE GROUND TRUTH";
+  else hudFig.textContent = "THE 30-DAY SERIES";
+
+  const active = CUES.find(c => t >= c.s - 0.04 && t <= c.e + 0.16);
+  if (!active) {
+    capPill.style.opacity = "0";
+    return;
+  }
+  capPill.style.opacity = "1";
+  if (t >= 30.05) capPill.classList.add("dark-mode");
+  else capPill.classList.remove("dark-mode");
+
+  capPill.innerHTML = active.words.map(w => {
+    const on = t >= w.s && t <= w.e + 0.05;
+    return `<span class="cap-word${on ? " active" : ""}">${w.w}</span>`;
+  }).join(" ");
+}
+
+const c1NumEl = document.getElementById("c1-num");
+const numState = { val: 0 };
+function renderNum() {
+  c1NumEl.textContent = String(Math.round(numState.val)).padStart(2, "0");
+}
+
+const tl = gsap.timeline({ paused: true });
+
+// -------- SCENE 1 (0.00 - 4.75s): FIDUCIARY ANCHOR ("69-point check ... Bengaluru") --------
+tl.set(cam, { x: 882, y: 920, z: 0.99 }, 0.0);
+tl.to(cam, { x: 882, y: 945, z: 1.025, duration: 4.55, ease: "sine.inOut" }, 0.05);
+tl.to(numState, { val: 69, duration: 0.72, ease: "power2.out", onUpdate: renderNum }, 0.12);
+tl.to("#c1-head", { opacity: 1, y: -6, duration: 0.40, ease: "power2.out" }, 1.25);
+tl.to("#c1-tag1", { opacity: 1, x: 8, duration: 0.25, ease: "power2.out" }, 2.30);
+tl.to("#c1-tag2", { opacity: 1, x: 8, duration: 0.25, ease: "power2.out" }, 2.95);
+tl.to("#c1-tag3", { opacity: 1, x: 8, duration: 0.25, ease: "power2.out" }, 3.55);
+
+// -------- WIRE GLIDE 1 -> 2 (4.62 - 5.10s) --------
+tl.to("#wire-1-2", { strokeDashoffset: 0, duration: 0.44, ease: "power2.inOut" }, 4.62);
+tl.to(cam, { x: 2490, y: 925, z: 0.99, duration: 0.52, ease: "power3.inOut" }, 4.65);
+
+// -------- SCENE 2 (5.10 - 10.65s): FINE PRINT RED FLAGS --------
+tl.to(cam, { x: 2490, y: 948, z: 1.02, duration: 5.20, ease: "sine.inOut" }, 5.20);
+tl.to("#brass-loupe", { opacity: 1, duration: 0.30, ease: "power2.out" }, 7.90);
+tl.to("#brass-loupe", { x: -240, y: 72, duration: 0.65, ease: "power2.inOut" }, 8.15);
+tl.to("#c2-flag1", { opacity: 1, duration: 0.22, ease: "back.out(1.7)" }, 8.55);
+tl.to("#brass-loupe", { x: -170, y: 205, duration: 0.55, ease: "power2.inOut" }, 9.00);
+tl.to("#c2-flag2", { opacity: 1, duration: 0.22, ease: "back.out(1.7)" }, 9.38);
+tl.to("#brass-loupe", { x: -225, y: 342, duration: 0.50, ease: "power2.inOut" }, 9.72);
+tl.to("#c2-flag3", { opacity: 1, duration: 0.22, ease: "back.out(1.7)" }, 10.02);
+
+// -------- WIRE GLIDE 2 -> 3A (10.50 - 10.95s) --------
+tl.to("#wire-2-3", { strokeDashoffset: 0, duration: 0.40, ease: "power2.inOut" }, 10.48);
+tl.to(cam, { x: 3900, y: 925, z: 0.99, duration: 0.48, ease: "power3.inOut" }, 10.50);
+
+// -------- SCENE 3A (10.94 - 12.25s): THE WRONG LOCATION --------
+tl.to(cam, { x: 3900, y: 945, z: 1.02, duration: 1.15, ease: "sine.out" }, 11.00);
+
+// -------- PAN 3A -> 3B INSIDE PAUSE (12.15 - 12.55s) --------
+tl.to(cam, { x: 5060, y: 925, z: 0.99, duration: 0.42, ease: "power3.inOut" }, 12.15);
+
+// -------- SCENE 3B (12.55 - 14.25s): A PRICE THAT'S TOO HIGH --------
+tl.to(cam, { x: 5060, y: 945, z: 1.02, duration: 1.45, ease: "sine.out" }, 12.60);
+tl.from("#c3b-ledger", { y: 18, opacity: 0, duration: 0.30, ease: "power2.out" }, 12.75);
+
+// -------- PAN 3B -> 3C INSIDE PAUSE (14.20 - 14.60s) --------
+tl.to(cam, { x: 6220, y: 925, z: 0.99, duration: 0.42, ease: "power3.inOut" }, 14.20);
+
+// -------- SCENE 3C (14.58 - 16.05s): HIDDEN LEGAL PROBLEMS --------
+tl.to(cam, { x: 6220, y: 945, z: 1.02, duration: 1.25, ease: "sine.out" }, 14.65);
+tl.to("#c3c-stamp", { opacity: 0.96, scale: 1.0, duration: 0.18, ease: "back.out(2.2)" }, 15.18);
+
+// -------- WIRE GLIDE 3C -> 4 (16.00 - 16.45s) --------
+tl.to("#wire-3-4", { strokeDashoffset: 0, duration: 0.42, ease: "power2.inOut" }, 15.98);
+tl.to(cam, { x: 5885, y: 2825, z: 0.99, duration: 0.50, ease: "power3.inOut" }, 16.00);
+
+// -------- SCENE 4 (16.35 - 21.00s): DUE DILIGENCE & ON-GROUND RESEARCH --------
+tl.to(cam, { x: 5885, y: 2850, z: 1.015, duration: 4.30, ease: "sine.inOut" }, 16.50);
+tl.to("#c4-masterplan", { x: -540, duration: 4.20, ease: "none" }, 16.50);
+tl.to("#c4-chk1", { opacity: 1, y: -4, duration: 0.24, ease: "power2.out" }, 17.30);
+tl.to("#c4-chk2", { opacity: 1, y: -4, duration: 0.24, ease: "power2.out" }, 18.20);
+tl.to("#c4-chk3", { opacity: 1, y: -4, duration: 0.24, ease: "power2.out" }, 19.10);
+tl.to("#c4-chk4", { opacity: 1, y: -4, duration: 0.24, ease: "power2.out" }, 19.85);
+
+// -------- WIRE GLIDE 4 -> 5A (20.95 - 21.38s) --------
+tl.to("#wire-4-5", { strokeDashoffset: 0, duration: 0.40, ease: "power2.inOut" }, 20.92);
+tl.to(cam, { x: 4135, y: 2825, z: 0.99, duration: 0.48, ease: "power3.inOut" }, 20.94);
+
+// -------- SCENE 5A (21.30 - 25.95s): 30 DAYS, ONE LESSON A DAY --------
+tl.to(cam, { x: 4135, y: 2850, z: 1.015, duration: 4.25, ease: "sine.inOut" }, 21.45);
+tl.to("#c5-les1", { opacity: 1, x: 6, duration: 0.28, ease: "power2.out" }, 21.95);
+tl.to("#c5-les2", { opacity: 1, x: 6, duration: 0.28, ease: "power2.out" }, 22.90);
+tl.to("#c5-les3", { opacity: 1, x: 6, duration: 0.28, ease: "power2.out" }, 23.85);
+tl.to("#c5-les4", { opacity: 1, x: 6, duration: 0.28, ease: "power2.out" }, 24.92);
+
+// -------- PAN 5A -> 5B INSIDE BRIEFING FLOW (25.82 - 26.25s) --------
+tl.to(cam, { x: 3065, y: 2825, z: 0.99, duration: 0.46, ease: "power3.inOut" }, 25.82);
+
+// -------- SCENE 5B (26.10 - 29.95s): CLARITY, NOT GUESSWORK --------
+tl.to(cam, { x: 3065, y: 2850, z: 1.02, duration: 3.55, ease: "sine.inOut" }, 26.28);
+tl.to("#c5-strike", { strokeDashoffset: 0, duration: 0.36, ease: "power2.out" }, 28.86);
+
+// -------- WIRE GLIDE 5B -> 6 CLOSER (29.90 - 30.35s) --------
+tl.to("#wire-5-6", { strokeDashoffset: 0, duration: 0.42, ease: "power2.inOut" }, 29.88);
+tl.to(cam, { x: 1190, y: 2835, z: 0.99, duration: 0.48, ease: "power3.inOut" }, 29.90);
+
+// -------- SCENE 6 (30.25 - 35.80s): ACRE&KEY PRIVATE CONCIERGE CLOSER --------
+tl.to(cam, { x: 1190, y: 2855, z: 1.015, duration: 4.50, ease: "power1.out" }, 30.40);
+tl.to("#c6-kicker", { opacity: 1, y: -4, duration: 0.32, ease: "power2.out" }, 30.25);
+tl.to("#c6-follow", { opacity: 1, y: -6, duration: 0.38, ease: "power2.out" }, 30.60);
+tl.to("#c6-rule", { width: "440px", duration: 0.45, ease: "power2.out" }, 31.10);
+tl.to("#c6-visuals", { opacity: 1, y: -8, duration: 0.45, ease: "power2.out" }, 30.80);
+tl.to("#c6-brand", { opacity: 1, y: -6, duration: 0.35, ease: "power2.out" }, 32.62);
+tl.to("#c6-sub", { opacity: 1, y: -4, duration: 0.35, ease: "power2.out" }, 33.15);
+tl.to("#c6-cta", { opacity: 1, y: -4, duration: 0.32, ease: "back.out(1.6)" }, 33.85);
+
+window.__seek = function(t) {
+  tl.seek(t, false);
+  applyCam();
+  applyOnTwos(t);
+  updateHUD(t);
+};
+
+window.__seek(0);
+</script>
+</body>
+</html>

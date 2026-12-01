@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Scene 1 Concept Exploration — Zero Slop / Zero Clutter</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #0A0A0B;
+    font-family: "Avenir Next", "Helvetica Neue", -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .canvas {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    display: none;
+  }
+  .canvas.active { display: block; }
+
+  /* Subtle organic 35mm optical grain overlay (non-intrusive, matte finish) */
+  .grain {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.045;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  }
+
+  /* =========================================================
+     CONCEPT A: OBSIDIAN PRIVATE OFFICE (Dark Quiet Luxury)
+     ========================================================= */
+  #concept-a {
+    background:
+      radial-gradient(circle at 50% 44%, rgba(34, 30, 26, 0.72) 0%, rgba(10, 10, 11, 1) 74%);
+    color: #F4F0E8;
+  }
+  #concept-a .wordmark {
+    position: absolute;
+    top: 250px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-family: "Avenir Next", sans-serif;
+    font-weight: 500;
+    font-size: 21px;
+    letter-spacing: 0.42em;
+    text-transform: uppercase;
+    color: rgba(244, 240, 232, 0.56);
+  }
+  #concept-a .wordmark .amp {
+    color: #C7A463;
+    font-family: "Didot", "Bodoni 72", serif;
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    margin: 0 2px;
+  }
+  #concept-a .hero-lockup {
+    position: absolute;
+    top: 560px;
+    left: 96px;
+    right: 136px;
+  }
+  #concept-a .hero-num-row {
+    display: flex;
+    align-items: baseline;
+    gap: 28px;
+  }
+  #concept-a .big-69 {
+    font-family: "Didot", "Bodoni 72", Georgia, serif;
+    font-weight: 400;
+    font-size: 320px;
+    line-height: 0.86;
+    letter-spacing: -0.04em;
+    color: #F5F2EB;
+  }
+  #concept-a .num-label {
+    font-family: "Avenir Next", sans-serif;
+    font-size: 23px;
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: #C7A463;
+    transform: translateY(-22px);
+  }
+  #concept-a .rule {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(199, 164, 99, 0.75) 0%, rgba(244, 240, 232, 0.14) 55%, rgba(244, 240, 232, 0.0) 100%);
+    margin: 56px 0 46px;
+  }
+  #concept-a .statement {
+    font-family: "Didot", "Bodoni 72", Georgia, serif;
+    font-size: 68px;
+    line-height: 1.16;
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    color: #F4F0E8;
+    max-width: 780px;
+  }
+  #concept-a .statement em {
+    font-style: italic;
+    color: #C7A463;
+  }
+  #concept-a .tick-scale {
+    position: absolute;
+    bottom: 420px;
+    left: 96px;
+    right: 136px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  #concept-a .scale-line {
+    flex: 1;
+    height: 14px;
+    background: repeating-linear-gradient(
+      90deg,
+      rgba(244, 240, 232, 0.22) 0px,
+      rgba(244, 240, 232, 0.22) 1px,
+      transparent 1px,
+      transparent 16px
+    );
+    mask-image: linear-gradient(90deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.45) 70%, rgba(0,0,0,0) 100%);
+    margin-right: 28px;
+    position: relative;
+  }
+  #concept-a .scale-needle {
+    position: absolute;
+    left: 69%;
+    top: -6px;
+    width: 2px;
+    height: 26px;
+    background: #C7A463;
+  }
+  #concept-a .scale-code {
+    font-family: "Courier New", monospace;
+    font-size: 20px;
+    letter-spacing: 0.14em;
+    color: rgba(244, 240, 232, 0.48);
+  }
+
+  /* =========================================================
+     CONCEPT B: WARM LIMESTONE GALLERY (Light Quiet Print)
+     ========================================================= */
+  #concept-b {
+    background: #F3EFE6;
+    color: #161513;
+  }
+  #concept-b .arch-lines {
+    position: absolute;
+    inset: 0;
+    opacity: 0.11;
+    pointer-events: none;
+  }
+  #concept-b .wordmark {
+    position: absolute;
+    top: 250px;
+    left: 96px;
+    font-family: "Avenir Next", sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0.36em;
+    text-transform: uppercase;
+    color: #161513;
+  }
+  #concept-b .wordmark span {
+    color: #9A4A2E;
+    font-family: "Didot", serif;
+    font-style: italic;
+    font-weight: 400;
+  }
+  #concept-b .edition-no {
+    position: absolute;
+    top: 252px;
+    right: 136px;
+    font-family: "Courier New", monospace;
+    font-size: 19px;
+    letter-spacing: 0.16em;
+    color: rgba(22, 21, 19, 0.5);
+  }
+  #concept-b .centerpiece {
+    position: absolute;
+    top: 520px;
+    left: 96px;
+    right: 136px;
+  }
+  #concept-b .big-69 {
+    font-family: "Bodoni 72", "Didot", serif;
+    font-size: 360px;
+    line-height: 0.84;
+    letter-spacing: -0.05em;
+    color: #161513;
+  }
+  #concept-b .sub-kicker {
+    margin-top: 22px;
+    font-family: "Avenir Next", sans-serif;
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: #9A4A2E;
+  }
+  #concept-b .hairline {
+    width: 112px;
+    height: 2px;
+    background: #161513;
+    margin: 54px 0 42px;
+  }
+  #concept-b .headline {
+    font-family: "Baskerville", "Didot", Georgia, serif;
+    font-size: 62px;
+    line-height: 1.22;
+    font-weight: 400;
+    color: #161513;
+    max-width: 780px;
+  }
+  #concept-b .headline span {
+    border-bottom: 2px solid #9A4A2E;
+    padding-bottom: 4px;
+  }
+  #concept-b .footnote {
+    position: absolute;
+    bottom: 400px;
+    left: 96px;
+    font-family: "Avenir Next", sans-serif;
+    font-size: 21px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(22, 21, 19, 0.45);
+  }
+
+  /* =========================================================
+     CONCEPT C: ARCHITECTURAL SUNLIGHT & LOUVER SHADOWS (Organic Minimal)
+     ========================================================= */
+  #concept-c {
+    background: #121110;
+    color: #F6F3EC;
+  }
+  /* Soft physical timber-louver cast sunlight across matte plaster (pure optics, zero AI slop) */
+  #concept-c .sunbeam-field {
+    position: absolute;
+    inset: -200px;
+    background:
+      linear-gradient(128deg,
+        transparent 18%,
+        rgba(218, 178, 120, 0.11) 24%,
+        rgba(235, 200, 148, 0.17) 31%,
+        transparent 38%,
+        transparent 47%,
+        rgba(218, 178, 120, 0.08) 54%,
+        rgba(235, 200, 148, 0.13) 61%,
+        transparent 68%
+      );
+    filter: blur(42px);
+    pointer-events: none;
+  }
+  #concept-c .stone-sheen {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 72% 28%, rgba(212, 175, 114, 0.14) 0%, rgba(18, 17, 16, 0.92) 66%);
+    pointer-events: none;
+  }
+  #concept-c .arch-elevation {
+    position: absolute;
+    bottom: 360px;
+    left: 96px;
+    right: 136px;
+    height: 460px;
+    opacity: 0.42;
+  }
+  #concept-c .brand {
+    position: absolute;
+    top: 255px;
+    left: 96px;
+    font-family: "Avenir Next", sans-serif;
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: 0.40em;
+    text-transform: uppercase;
+    color: rgba(246, 243, 236, 0.52);
+  }
+  #concept-c .hero {
+    position: absolute;
+    top: 475px;
+    left: 96px;
+    right: 136px;
+  }
+  #concept-c .phrase-1 {
+    font-family: "Avenir Next", sans-serif;
+    font-size: 28px;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #D2AF70;
+    margin-bottom: 18px;
+  }
+  #concept-c .big-title {
+    font-family: "Didot", "Bodoni 72", Georgia, serif;
+    font-size: 112px;
+    line-height: 0.98;
+    font-weight: 400;
+    color: #F6F3EC;
+    letter-spacing: -0.02em;
+  }
+  #concept-c .big-title .num {
+    color: #D2AF70;
+  }
+  #concept-c .subline {
+    margin-top: 38px;
+    font-family: "Avenir Next", sans-serif;
+    font-size: 38px;
+    line-height: 1.38;
+    font-weight: 300;
+    color: rgba(246, 243, 236, 0.78);
+    max-width: 760px;
+  }
+</style>
+</head>
+<body>
+
+  <!-- CONCEPT A -->
+  <section id="concept-a" class="canvas active">
+    <div class="wordmark">acre <span class="amp">&amp;</span> key</div>
+
+    <div class="hero-lockup">
+      <div class="hero-num-row">
+        <div class="big-69">69</div>
+        <div class="num-label">Point<br/>Audit</div>
+      </div>
+      <div class="rule"></div>
+      <div class="statement">
+        Before you buy or invest in <em>Bengaluru.</em>
+      </div>
+    </div>
+
+    <div class="tick-scale">
+      <div class="scale-line"><div class="scale-needle"></div></div>
+      <div class="scale-code">01 — 69</div>
+    </div>
+    <div class="grain"></div>
+  </section>
+
+  <!-- CONCEPT B -->
+  <section id="concept-b" class="canvas">
+    <!-- Pure hairline architectural CAD elevation geometry (ultra light, crisp SVG, zero AI) -->
+    <svg class="arch-lines" viewBox="0 0 1080 1920" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <line x1="96" y1="0" x2="96" y2="1920" stroke="#161513" stroke-width="1"/>
+      <line x1="944" y1="0" x2="944" y2="1920" stroke="#161513" stroke-width="1"/>
+      <line x1="0" y1="455" x2="1080" y2="455" stroke="#161513" stroke-width="1"/>
+      <rect x="460" y="960" width="484" height="580" stroke="#161513" stroke-width="1.2"/>
+      <line x1="460" y1="1153" x2="944" y2="1153" stroke="#161513" stroke-width="0.9"/>
+      <line x1="460" y1="1346" x2="944" y2="1346" stroke="#161513" stroke-width="0.9"/>
+      <line x1="702" y1="960" x2="702" y2="1540" stroke="#161513" stroke-width="0.9"/>
+      <circle cx="944" cy="455" r="14" stroke="#9A4A2E" stroke-width="1.2"/>
+    </svg>
+
+    <div class="wordmark">ACRE <span>&amp;</span> KEY</div>
+    <div class="edition-no">BENGALURU · I</div>
+
+    <div class="centerpiece">
+      <div class="big-69">69</div>
+      <div class="sub-kicker">Point Check</div>
+      <div class="hairline"></div>
+      <div class="headline">
+        Before you buy or invest in <span>Bengaluru</span>.
+      </div>
+    </div>
+
+    <div class="footnote">Private Buyer Advisory</div>
+    <div class="grain"></div>
+  </section>
+
+  <!-- CONCEPT C -->
+  <section id="concept-c" class="canvas">
+    <div class="stone-sheen"></div>
+    <div class="sunbeam-field"></div>
+
+    <div class="brand">acre &amp; key · bengaluru</div>
+
+    <div class="hero">
+      <div class="phrase-1">Private Due Diligence</div>
+      <div class="big-title">The <span class="num">69</span>-Point<br/>Audit.</div>
+      <div class="subline">
+        Before you buy or invest in Bengaluru real estate.
+      </div>
+    </div>
+
+    <!-- Clean Minimalist Architectural Elevation Silhouette (single fine gold CAD drawing) -->
+    <svg class="arch-elevation" viewBox="0 0 848 460" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <line x1="0" y1="430" x2="848" y2="430" stroke="#D2AF70" stroke-width="1.4" stroke-opacity="0.7"/>
+      <rect x="44" y="130" width="380" height="300" stroke="#F6F3EC" stroke-width="1.2" stroke-opacity="0.5"/>
+      <rect x="260" y="64" width="540" height="366" stroke="#F6F3EC" stroke-width="1.2" stroke-opacity="0.65"/>
+      <line x1="260" y1="186" x2="800" y2="186" stroke="#F6F3EC" stroke-width="0.9" stroke-opacity="0.35"/>
+      <line x1="260" y1="308" x2="800" y2="308" stroke="#F6F3EC" stroke-width="0.9" stroke-opacity="0.35"/>
+      <line x1="530" y1="64" x2="530" y2="430" stroke="#D2AF70" stroke-width="1" stroke-opacity="0.6" stroke-dasharray="6 6"/>
+      <line x1="44" y1="42" x2="800" y2="42" stroke="#D2AF70" stroke-width="0.8" stroke-opacity="0.45"/>
+      <line x1="44" y1="34" x2="44" y2="50" stroke="#D2AF70" stroke-width="1"/>
+      <line x1="800" y1="34" x2="800" y2="50" stroke="#D2AF70" stroke-width="1"/>
+    </svg>
+    <div class="grain"></div>
+  </section>
+
+  <script>
+    window.__showConcept = (id) => {
+      document.querySelectorAll('.canvas').forEach(el => el.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    };
+  </script>
+</body>
+</html>
